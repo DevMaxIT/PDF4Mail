@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>PDF verkleinern für E-Mail, ohne Upload | Briefklein</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Große PDFs kostenlos für den E-Mail-Anhang verkleinern und mehrere PDFs zusammenfügen. Bleibt lesbar, läuft im Browser, nichts wird hochgeladen.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#ffcf24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<input class="sr" type="file" id="file" accept="application/pdf,.pdf" multiple tabindex="-1" aria-label="PDFs auswählen">
+
+<section id="start">
+  <div class="txt">
+    <h1 tabindex="-1">PDF zu groß für die E-Mail?</h1>
+    <p>Hier verkleinerst du es, und es bleibt lesbar. Aus mehreren PDFs kannst du eins machen.</p>
+    <button class="go" id="pick" type="button">PDFs auswählen</button>
+    <p class="small" id="info">Deine Dateien bleiben auf diesem Gerät. <a href="#about">So funktioniert es</a></p>
+    <button class="small inst" id="install" type="button" hidden>Als App installieren</button>
+    <p class="small" id="ios" hidden>Als App: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.</p>
+  </div>
+  <div class="art" id="art" aria-hidden="true"><svg viewBox="0 0 720 400">
+    <path d="M70 190L360 20l290 170v210H70z" fill="#b98f00"/>
+    <g class="up"><g transform="rotate(-7 250 220)"><path d="M150 60h230v340H150z" fill="#e9e5d9"/><path d="M176 96h120M176 118h176M176 140h160" stroke="#a49e8c" stroke-width="7"/></g>
+    <g transform="rotate(4 430 200)"><path d="M300 40h240v360H300z" fill="#fff"/><path d="M328 80h110" stroke="#17150f" stroke-width="11"/><path d="M328 112h184M328 134h184M328 156h150" stroke="#b9b4a4" stroke-width="7"/><path d="M328 182h184v90H328z" fill="#1b43c8"/><path d="M328 272l58-52 38 30 34-24 54 46z" fill="#9db4ff"/></g></g>
+    <path d="M70 190l290 150 290-150v210H70z" fill="#fff6d2"/><path d="M70 400l236-88 54 28 54-28 236 88z" fill="#ffeaa0"/><path d="M70 190l290 150 290-150" fill="none" stroke="#d9b73a" stroke-width="3"/>
+  </svg></div>
+</section>
+
+<article id="about">
+  <h2 class="big">PDF verkleinern, ohne es hochzuladen</h2>
+  <p>Briefklein macht große PDFs klein genug für den E-Mail-Anhang und fügt mehrere PDFs zu einem zusammen. Du nennst nur die Grenze deines Postfachs, die passende Qualität findet das Programm selbst. Es läuft im Browser auf Handy und Computer und nach dem ersten Öffnen auch ohne Internet.</p>
+  <h2>Fragen und Antworten</h2>
+  <details open><summary>Wie verkleinere ich ein PDF für eine E-Mail?</summary><p>PDF auswählen, die Grenze deines Postfachs einstellen (voreingestellt sind 20 MB) und auf „Verkleinern“ tippen. Danach speicherst oder teilst du die fertige Datei.</p></details>
+  <details><summary>Werden meine PDFs hochgeladen?</summary><p>Nein. Alles wird in deinem Browser berechnet, die Dateien verlassen dein Gerät nicht. Der Quellcode ist offen und lässt sich nachprüfen.</p></details>
+  <details><summary>Bleibt der Text lesbar?</summary><p>Ja. Echter Text wird gar nicht verändert, er bleibt scharf und durchsuchbar. Nur Bilder und Scans werden neu berechnet, normalerweise nie unter 110 Punkte pro Zoll. Danach wird jede Seite automatisch mit dem Original verglichen.</p></details>
+  <details><summary>Wie groß darf ein PDF im Anhang sein?</summary><p>Viele Anbieter erlauben 20 bis 25 MB je E-Mail. Beim Versand wächst ein Anhang um gut ein Drittel. Für eine Grenze von 20 MB sollte das PDF deshalb höchstens etwa 14,6 MB groß sein. Briefklein rechnet das für dich ein.</p></details>
+  <details><summary>Kann ich mehrere PDFs zu einem zusammenfügen?</summary><p>Ja. Wähle mehrere Dateien aus und ziehe sie in die richtige Reihenfolge. Links, Lesezeichen, Anhänge und ausfüllbare Formularfelder bleiben erhalten.</p></details>
+  <details><summary>Was passiert, wenn das PDF trotzdem zu groß bleibt?</summary><p>Dann teilt Briefklein es in mehrere PDFs auf, die je in eine E-Mail passen. Wenn du lieber eine einzige Datei möchtest, kannst du stärker verkleinern lassen.</p></details>
+  <details><summary>Geht das auch mit 100 MB und mehr?</summary><p>Ja. Getestet sind Dateien bis 284 MB am Computer. Am Handy kann bei so großen Dateien der Arbeitsspeicher knapp werden.</p></details>
+  <details><summary>Was kostet Briefklein?</summary><p>Nichts. Es ist Open Source unter der MIT-Lizenz, ohne Konto und ohne Werbung.</p></details>
+  <p class="small soft">Open Source unter MIT-Lizenz. <a href="LIZENZEN.txt">Verwendete Bibliotheken</a></p>
+</article>
+
+<section id="list" hidden>
+  <div class="page">
+    <h1 tabindex="-1" id="lh">Deine PDFs</h1>
+    <div><ol id="files"></ol><button class="link" id="more" type="button">Weitere PDFs hinzufügen</button><p class="soft small" id="sortHint">Die Reihenfolge änderst du durch Ziehen am Griff rechts.</p></div>
+    <div class="two" id="mode" role="radiogroup" aria-label="Was soll entstehen?">
+      <label><input class="sr" type="radio" name="mode" id="mJoin" checked><span>Zu einem PDF</span></label>
+      <label><input class="sr" type="radio" name="mode" id="mEach"><span>Einzeln lassen</span></label>
+    </div>
+    <div class="set">
+      <div class="l"><label for="lim"><h2>Passend für E-Mails bis</h2></label>
+        <select id="lim"><option value="10">10 MB</option><option value="20" selected>20 MB</option><option value="25">25 MB</option><option value="50">50 MB</option><option value="x">andere</option></select></div>
+      <div class="l" id="ownRow" hidden><label for="own">Größe in MB</label><input id="own" type="number" min="1" max="500" value="15" inputmode="numeric"></div>
+      <p class="soft small" id="calc"></p>
+      <label class="chk"><input type="checkbox" id="gray"><span>Bilder schwarz-weiß speichern<br><span class="soft small">Hilft bei vielen gescannten Seiten</span></span></label>
+    </div>
+  </div>
+  <div class="foot"><div><button class="go" id="go" type="button">Verkleinern</button></div></div>
+</section>
+
+<section id="run" hidden><div>
+  <h1 class="sr" tabindex="-1">Wird bearbeitet</h1>
+  <div id="pct" aria-hidden="true">0 %</div><div class="bar"><i id="bar"></i></div>
+  <p id="stat" role="status" style="font-weight:500"></p><p class="small">Lass die Seite so lange offen.</p>
+  <button id="stop" type="button">Abbrechen</button>
+</div></section>
+
+<section id="done" hidden>
+  <div class="page"><h1 tabindex="-1" id="dh">Fertig</h1><div id="results" style="display:grid;gap:26px"></div></div>
+  <div class="foot"><div><button class="go" id="shareBtn" type="button" hidden>Per E-Mail teilen</button><button class="go" id="saveBtn" type="button">PDF speichern</button><p class="small" id="msg" role="status" hidden></p>
+    <div style="display:flex;justify-content:space-between"><button class="link" id="back" type="button">Ändern</button><button class="link" id="fresh" type="button">Neue PDFs</button></div></div></div>
+</section>
+
+<script type="module" src="app.js"></script></body></html>

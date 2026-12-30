@@ -1,0 +1,18 @@
+# Briefklein
+
+> Kostenlose Open-Source-Web-App (MIT), die große PDFs für den E-Mail-Anhang verkleinert und mehrere PDFs zu einem zusammenfügt. Alles läuft im Browser, keine Datei wird hochgeladen. Oberfläche auf Deutsch.
+
+Briefklein is a free, open-source web app that compresses large PDFs to fit an email size limit and merges several PDFs into one. Files are processed locally in the browser and never uploaded. The interface is in German.
+
+## Funktionen
+
+- Ziel ist die Postfachgrenze (10, 20, 25, 50 MB oder eigener Wert), nicht eine Qualitätsstufe. Das Drittel, um das Anhänge beim Versand wachsen, ist eingerechnet.
+- Nur Bilder und Scans werden neu berechnet. Text bleibt scharf und durchsuchbar; Links, Lesezeichen und Formularfelder bleiben erhalten.
+- Jede Seite wird automatisch mit dem Original verglichen.
+- Reicht das Verkleinern nicht, wird das PDF in Teile für mehrere E-Mails aufgeteilt.
+- Als App installierbar (PWA), funktioniert offline.
+
+## Grenzen
+
+- Digitale Signaturen und Passwortschutz gehen beim Verkleinern verloren.
+- Der Arbeitsspeicher des Geräts begrenzt die Dateigröße; getestet bis 284 MB am Computer.
