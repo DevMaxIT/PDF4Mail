@@ -1,18 +1,20 @@
-# Briefklein
+# PDF4Mail
 
-> Kostenlose Open-Source-Web-App (MIT), die große PDFs für den E-Mail-Anhang verkleinert und mehrere PDFs zu einem zusammenfügt. Alles läuft im Browser, keine Datei wird hochgeladen. Oberfläche auf Deutsch.
+> Free, open-source web app (MIT) that compresses large PDFs to fit an email size limit and merges several PDFs into one. Files are processed locally in the browser and never uploaded. Available in English and German.
 
-Briefklein is a free, open-source web app that compresses large PDFs to fit an email size limit and merges several PDFs into one. Files are processed locally in the browser and never uploaded. The interface is in German.
+## Features
 
-## Funktionen
+- The target is a mailbox limit (10, 20, 25, 50 MB or a custom value), not a quality setting. The roughly one third that attachments grow by when sent is accounted for.
+- Only images and scans are recompressed. Text stays sharp and searchable; links, bookmarks and form fields are kept.
+- Every page is compared with the original automatically.
+- If shrinking is not enough, the PDF is split into parts for several emails.
+- Installable as an app (PWA), works offline.
 
-- Ziel ist die Postfachgrenze (10, 20, 25, 50 MB oder eigener Wert), nicht eine Qualitätsstufe. Das Drittel, um das Anhänge beim Versand wachsen, ist eingerechnet.
-- Nur Bilder und Scans werden neu berechnet. Text bleibt scharf und durchsuchbar; Links, Lesezeichen und Formularfelder bleiben erhalten.
-- Jede Seite wird automatisch mit dem Original verglichen.
-- Reicht das Verkleinern nicht, wird das PDF in Teile für mehrere E-Mails aufgeteilt.
-- Als App installierbar (PWA), funktioniert offline.
+## Limitations
 
-## Grenzen
+- Digital signatures and password protection are lost when a PDF is shrunk.
+- File size is limited by device memory; tested up to 284 MB on a computer.
 
-- Digitale Signaturen und Passwortschutz gehen beim Verkleinern verloren.
-- Der Arbeitsspeicher des Geräts begrenzt die Dateigröße; getestet bis 284 MB am Computer.
+## Deutsch
+
+PDF4Mail verkleinert große PDFs kostenlos für den E-Mail-Anhang und fügt mehrere PDFs zu einem zusammen. Alles läuft im Browser, nichts wird hochgeladen. Deutsche Seite: de/

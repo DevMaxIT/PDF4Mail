@@ -85,6 +85,6 @@ test("lehnt Dateien ab, die kein PDF sind", async () => {
 
 test("Service Worker hält alle Dateien der App bereit", () => {
   const listed = [...readFileSync(join(app, "sw.js"), "utf8").match(/FILES = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1])
-  const real = readdirSync(app, { recursive: true }).map(f => f.replaceAll("\\", "/")).filter(f => statSync(join(app, f)).isFile() && !["sw.js", "index.html"].includes(f))
-  assert.deepEqual(listed.filter(f => f !== "./").sort(), real.sort())
+  const real = readdirSync(app, { recursive: true }).map(f => f.replaceAll("\\", "/")).filter(f => statSync(join(app, f)).isFile() && !["sw.js", "index.html", "de/index.html"].includes(f))
+  assert.deepEqual(listed.filter(f => !f.endsWith("/")).sort(), real.sort())
 })

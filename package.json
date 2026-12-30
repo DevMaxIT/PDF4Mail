@@ -1,8 +1,8 @@
 {
-  "name": "briefklein",
+  "name": "pdf4mail",
   "version": "1.0.0",
   "private": true,
-  "description": "PDFs für den E-Mail-Versand verkleinern und zusammenfügen, komplett im Browser",
+  "description": "Shrink and merge PDFs so they fit into an email, entirely in the browser",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22" },

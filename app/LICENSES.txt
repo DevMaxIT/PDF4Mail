@@ -1,8 +1,8 @@
-Dieses Tool verwendet unverändert (nur ohne Source-Map-Verweis):
-- PDFium über @embedpdf/pdfium 2.15.1 (MIT; PDFium: BSD-3-Clause/Apache-2.0), https://github.com/embedpdf/embed-pdf-viewer
+This app uses the following, unmodified except for removed source map references:
+- PDFium via @embedpdf/pdfium 2.15.1 (MIT; PDFium: BSD-3-Clause/Apache-2.0), https://github.com/embedpdf/embed-pdf-viewer
 - pdf-lib 1.17.1 (MIT), https://github.com/Hopding/pdf-lib
-- MozJPEG über @jsquash/jpeg 1.6.0 (Apache-2.0; MozJPEG: BSD-3-Clause/IJG/zlib), https://github.com/jamsinclair/jSquash
-- Schrift Barlow über @fontsource/barlow (SIL Open Font License 1.1), https://github.com/jpt/barlow
+- MozJPEG via @jsquash/jpeg 1.6.0 (Apache-2.0; MozJPEG: BSD-3-Clause/IJG/zlib), https://github.com/jamsinclair/jSquash
+- Barlow typeface via @fontsource/barlow (SIL Open Font License 1.1), https://github.com/jpt/barlow
 This software is based in part on the work of the Independent JPEG Group.
 
 ======== @embedpdf/pdfium/LICENSE

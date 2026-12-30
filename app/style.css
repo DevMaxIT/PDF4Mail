@@ -1,9 +1,9 @@
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
-:root{color-scheme:light dark;--sun:light-dark(#ffcf24,#e5b400);--on:#17150f;--bg:light-dark(#fff,#191815);--ink:light-dark(#17150f,#f4f1e8);--soft:light-dark(#625d50,#b5af9f);--line:light-dark(#dcd8cc,#3b3830);--btn:light-dark(#17150f,#f4f1e8);--btnInk:light-dark(#fff,#17150f);--pen:light-dark(#1b43c8,#9db4ff);--bad:light-dark(#b3200f,#ff9c8c)}
+:root{color-scheme:light dark;--sun:light-dark(#ff5b3a,#ee4f2f);--on:#17150f;--bg:light-dark(#fff,#191815);--ink:light-dark(#17150f,#f4f1e8);--soft:light-dark(#625d50,#b5af9f);--line:light-dark(#dcd8cc,#3b3830);--btn:light-dark(#17150f,#f4f1e8);--btnInk:light-dark(#fff,#17150f);--pen:light-dark(#1b43c8,#9db4ff);--bad:light-dark(#b3200f,#ff9c8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html[data-go]{visibility:hidden}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1,h2,p,ol{margin:0;padding:0}h1{font-weight:600;font-size:34px;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}h2{font-weight:600;font-size:19px;line-height:1.25}
@@ -20,7 +20,7 @@ section{min-height:100%}
 
 #start,#run{background:var(--sun);color:var(--on)}
 #start{display:flex;flex-direction:column;overflow:hidden;position:relative}
-#start .txt{width:min(100%,560px);margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px 0;display:grid;gap:14px;position:relative;z-index:1}
+#start .txt{width:min(100%,560px);margin:0 auto;padding:28px 20px 0;display:grid;gap:14px;position:relative;z-index:1}
 #start .go{background:#17150f;color:#fff;margin-top:10px}#start h1{font-size:clamp(36px,10.5vw,56px)}
 #start .art{display:block;width:min(126%,720px);margin:auto auto 0;margin-left:50%;transform:translateX(-50%);padding-top:28px;cursor:pointer;flex:none}
 #start .art svg{display:block;width:100%;height:auto;margin-bottom:-2px}
@@ -59,7 +59,7 @@ input[type=password],input[type=number],input[type=text],select{min-height:48px;
 .parts button{background:var(--btn);color:var(--btnInk);border-radius:4px;padding:0 16px;font-weight:600;flex:none}
 .look{display:grid;gap:12px}.look .nav{display:flex;align-items:center;justify-content:space-between}
 .view{border:1px solid var(--line);background:#fff;overflow:auto;max-height:78vh;cursor:zoom-in}.view.z{cursor:zoom-out}.view img{display:block;width:100%;height:auto}.view.z img{width:1300px;max-width:none}
-@media(min-width:900px){.page{padding-top:44px}h1{font-size:42px}#start .txt{padding-top:7vh}}
+@media(min-width:900px){.page{padding-top:44px}h1{font-size:42px}#start .txt{padding-top:5vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .second{background:none;color:var(--ink);border:1.5px solid var(--ink)}
 .inst{justify-self:start;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -70,3 +70,7 @@ details{border-top:1px solid var(--line)}#about details{margin-top:-16px}#about 
 summary{cursor:pointer;min-height:52px;padding:14px 32px 14px 0;font-weight:500;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:8px;top:20px;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:translateY(5px) rotate(225deg)}
 details p{padding:0 0 18px;max-width:62ch}
+#start header{width:min(100%,560px);margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px}.brand svg{height:44px;width:auto}#start header a{min-height:48px;display:grid;place-items:center}
+.nb{white-space:nowrap}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:8px}.mark{flex:none;width:clamp(92px,27vw,128px);height:auto;transform:rotate(-11deg);color:light-dark(#d23a1b,#ff8264);fill:currentColor;font-weight:600;text-anchor:middle}.mark circle,.mark path{fill:none;stroke:currentColor;stroke-width:3}

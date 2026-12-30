@@ -1,9 +1,11 @@
+import { strings } from "./strings.js"
+if (document.documentElement.dataset.go) await new Promise(() => {}) // Weiterleitung läuft
+const lang = document.documentElement.lang, T = strings[lang]
 const $ = i => document.getElementById(i)
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n }
-const mbn = b => b < 1e5 ? "0,1" : (b / 1e6).toLocaleString("de-DE", { maximumFractionDigits: b < 1e8 ? 1 : 0 })
-const mb = b => mbn(b) + " MB", pg = n => n + (n === 1 ? " Seite" : " Seiten"), base = n => n.replace(/\.pdf$/i, "")
+const mbn = b => (Math.max(b, 1e5) / 1e6).toLocaleString(T.locale, { maximumFractionDigits: b < 1e8 ? 1 : 0 })
+const mb = b => mbn(b) + " MB", pg = T.pages, base = n => n.replace(/\.pdf$/i, "")
 const icon = d => { const t = document.createElement("template"); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild }
-const ERR = { invalid: "Kein lesbares PDF, wird übersprungen", read: "Nicht lesbar. Liegt die Datei in der Cloud? Dann lade sie zuerst auf dein Gerät.", memory: "Zu groß für den Speicher dieses Geräts. Am Computer klappt es eher.", load: "Das Tool konnte nicht geladen werden. Bitte lade die Seite neu." }
 
 let files = [], results = [], urls = []
 function show(id) {
@@ -29,7 +31,7 @@ function boot() {
 }
 function fail(err, forGood) {
   dead ||= forGood
-  if (forGood) { $("info").textContent = ERR.load; $("info").style.fontWeight = 600 }
+  if (forGood) { $("info").textContent = T.err.load; $("info").style.fontWeight = 600 }
   const jobs = [...open.values()]; open.clear(); worker.terminate(); if (!dead) boot()
   jobs.forEach(j => j.no(err))
 }
@@ -47,7 +49,7 @@ const joining = () => ready().length > 1 && $("mJoin").checked
 const ready = () => files.filter(f => f.pages)
 function settings() {
   $("ownRow").hidden = $("lim").value !== "x"
-  $("calc").textContent = `${joining() || ready().length < 2 ? "Das fertige PDF" : "Jedes PDF"} wird höchstens ${mb(limit())} groß. Beim Versand wächst ein Anhang um gut ein Drittel, so bleibt die E-Mail unter ${mail()} MB.`
+  $("calc").textContent = T.calc(joining() || ready().length < 2, mb(limit()), mail())
   try { localStorage.setItem(KEY, JSON.stringify({ lim: $("lim").value, own: $("own").value, gray: $("gray").checked })) } catch {}
 }
 
@@ -69,9 +71,9 @@ async function look(f, password) {
 function row(f) {
   const pw = f.err?.code === "password"
   const th = el("div", { className: "th" }, f.thumb ? el("img", { src: f.thumb, alt: "" }) : null)
-  const sub = f.busy ? "wird gelesen …" : pw ? (f.err.wrong ? "Passwort stimmt nicht" : "Passwort nötig") : f.err ? ERR[f.err.code] || "Fehler beim Lesen, wird übersprungen" : `${pg(f.pages)}, ${mb(f.file.size)}`
-  const rm = el("button", { type: "button", className: "ic", ariaLabel: f.file.name + " entfernen", onclick: () => { files.splice(files.indexOf(f), 1); f.li.remove(); if (f.thumb) URL.revokeObjectURL(f.thumb); files.length ? draw() : show("start") } }, icon("M6 6l12 12M18 6L6 18"))
-  const grip = el("button", { type: "button", className: "ic grip", ariaLabel: `${f.file.name} verschieben, Pfeiltasten hoch und runter` }, icon("M5 9h14M5 15h14"))
+  const sub = f.busy ? T.reading : pw ? (f.err.wrong ? T.pwWrong : T.pwNeeded) : f.err ? T.err[f.err.code] || T.errRead : `${pg(f.pages)}, ${mb(f.file.size)}`
+  const rm = el("button", { type: "button", className: "ic", ariaLabel: T.remove(f.file.name), onclick: () => { files.splice(files.indexOf(f), 1); f.li.remove(); if (f.thumb) URL.revokeObjectURL(f.thumb); files.length ? draw() : show("start") } }, icon("M6 6l12 12M18 6L6 18"))
+  const grip = el("button", { type: "button", className: "ic grip", ariaLabel: T.move(f.file.name) }, icon("M5 9h14M5 15h14"))
   grip.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); move(f, files.indexOf(f) + d); grip.focus() } }
   grip.onpointerdown = e => {
     if (e.button) return
@@ -87,8 +89,8 @@ function row(f) {
   f.grip = grip
   f.li.replaceChildren(th, el("div", {}, el("div", { className: "nm", textContent: f.file.name }), el("div", { className: "small " + (f.err ? "bad" : "soft"), textContent: sub })), rm, grip)
   if (pw) {
-    const inp = el("input", { type: "password", autocomplete: "off", required: true, placeholder: "Passwort", ariaLabel: "Passwort für " + f.file.name })
-    const form = el("form", {}, inp, el("button", { textContent: "Öffnen" }))
+    const inp = el("input", { type: "password", autocomplete: "off", required: true, placeholder: T.password, ariaLabel: T.pwFor(f.file.name) })
+    const form = el("form", {}, inp, el("button", { textContent: T.unlock }))
     form.onsubmit = e => { e.preventDefault(); look(f, inp.value) }
     f.li.append(form)
   }
@@ -103,12 +105,12 @@ function move(f, to) {
 }
 function draw() {
   const ok = ready(), many = ok.length > 1, busy = files.some(f => f.busy), pw = files.some(f => f.err?.code === "password")
-  $("lh").textContent = files.length === 1 ? "Dein PDF" : `${files.length} PDFs`
+  $("lh").textContent = files.length === 1 ? T.yourPdf : T.nPdfs(files.length)
   files.forEach(f => { f.grip.hidden = files.length < 2; f.li.classList.toggle("solo", files.length < 2) })
   $("sortHint").hidden = !joining(); $("mode").hidden = !many
-  $("more").textContent = files.length > 1 ? "Weitere PDFs hinzufügen" : "Noch ein PDF dazunehmen"
+  $("more").textContent = files.length > 1 ? T.more : T.moreOne
   $("go").disabled = busy || pw || !ok.length || dead
-  $("go").textContent = busy ? "Dateien werden gelesen …" : pw ? "Erst Passwort eingeben" : joining() ? `${ok.length} PDFs zusammenfügen` : many ? `${ok.length} PDFs verkleinern` : "Verkleinern"
+  $("go").textContent = busy ? T.goBusy : pw ? T.goPw : joining() ? T.goJoin(ok.length) : many ? T.goMany(ok.length) : T.go
   settings()
 }
 $("list").addEventListener("input", e => { if (e.target.type !== "password") draw() })
@@ -123,7 +125,7 @@ addEventListener("dragover", e => e.preventDefault())
 addEventListener("drop", e => { e.preventDefault(); depth = 0; over(false); if ($("run").hidden && $("done").hidden) add([...e.dataTransfer.files]) })
 
 // ---- Bearbeiten ----
-const PH = { read: ["Seiten werden gelesen", 0, 25], sample: ["Beste Qualität wird gesucht", 25, 50], images: ["Bilder werden verkleinert", 50, 88], save: ["PDF wird gebaut", 88, 90], check: ["Jede Seite wird mit dem Original verglichen", 90, 96], split: ["PDF wird aufgeteilt", 96, 100] }
+const PH = { read: [0, 25], sample: [25, 50], images: [50, 88], save: [88, 90], check: [90, 96], split: [96, 100] }
 let turn = 0
 async function run(strong, only) {
   const me = ++turn, list = ready(), join = joining()
@@ -132,13 +134,13 @@ async function run(strong, only) {
   show("run")
   for (const [i, job] of jobs.entries()) {
     let top = 0
-    const paint = v => { top = Math.max(top, v); const all = (i + top / 100) / jobs.length * 100; $("pct").textContent = Math.floor(all) + " %"; $("bar").style.width = all + "%" }
-    paint(0); $("stat").textContent = "Es geht los"
-    Object.assign(job, { res: null, err: null, opts, mail: m, name: job.name || (job.join ? "PDF_gesamt" : base(job.files[0].file.name) + "_klein") })
+    const paint = v => { top = Math.max(top, v); const all = (i + top / 100) / jobs.length * 100; $("pct").textContent = (Math.floor(all) / 100).toLocaleString(T.locale, { style: "percent" }); $("bar").style.width = all + "%" }
+    paint(0); $("stat").textContent = T.begin
+    Object.assign(job, { res: null, err: null, opts, mail: m, name: job.name || (job.join ? T.joined : base(job.files[0].file.name) + T.small) })
     try {
       job.res = await ask({ files: job.files.map(f => ({ file: f.file, password: f.password })), opts }, d => {
-        const [t, a, b] = PH[d.phase]; paint(a + (b - a) * d.part)
-        $("stat").textContent = (jobs.length > 1 ? `Datei ${i + 1} von ${jobs.length}: ` : "") + t
+        const [a, b] = PH[d.phase]; paint(a + (b - a) * d.part)
+        $("stat").textContent = (jobs.length > 1 ? T.fileOf(i + 1, jobs.length) : "") + T.phase[d.phase]
       })
     } catch (e) { job.err = e }
     if (me !== turn) return
@@ -154,12 +156,12 @@ $("fresh").onclick = () => { results = []; files.forEach(f => f.thumb && URL.rev
 
 // ---- Speichern ----
 const say = t => { $("msg").textContent = t; $("msg").hidden = !t }
-const pdfName = name => (name.trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\.pdf$/i, "") || "Dokument") + ".pdf"
+const pdfName = name => (name.trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\.pdf$/i, "") || T.untitled) + ".pdf"
 function store(name, data) {
   const u = URL.createObjectURL(data)
   el("a", { href: u, download: pdfName(name) }).click()
   setTimeout(() => URL.revokeObjectURL(u), 60000)
-  say("Gespeichert.")
+  say(T.saved)
 }
 // Teilen öffnet am Handy direkt die Auswahl mit Mail, WhatsApp und Co.
 const touch = matchMedia("(pointer:coarse)").matches
@@ -167,7 +169,7 @@ const canShare = touch && !!navigator.canShare?.({ files: [new File([""], "a.pdf
 async function share(name, data) {
   say("")
   try { await navigator.share({ files: [new File([data], pdfName(name), { type: "application/pdf" })] }) }
-  catch (e) { if (e.name !== "AbortError") say("Teilen hat nicht geklappt. Speichere das PDF und hänge es dann an.") }
+  catch (e) { if (e.name !== "AbortError") say(T.shareFailed) }
 }
 
 // ---- Ergebnis ----
@@ -176,7 +178,7 @@ function finish() {
   const one = results.length === 1 ? results[0] : null
   $("results").replaceChildren(...results.map(j => card(j, !one)))
   const good = results.filter(j => j.res)
-  $("dh").textContent = !good.length ? "Das hat nicht geklappt" : one ? (one.res.parts ? `In ${one.res.parts.length} Teilen fertig` : "Fertig") : `${good.length} PDFs fertig`
+  $("dh").textContent = !good.length ? T.failed : one ? (one.res.parts ? T.doneParts(one.res.parts.length) : T.done) : T.doneMany(good.length)
   const single = one?.res && !one.res.parts && !one.res.kept
   $("saveBtn").hidden = !single; $("msg").hidden = true
   $("saveBtn").onclick = () => store(one.name, one.res.out)
@@ -188,42 +190,48 @@ function finish() {
 function card(j, multi) {
   const box = el("article", { className: "res" }), r = j.res
   if (multi) box.append(el("h2", { textContent: j.files[0].file.name, style: "overflow-wrap:anywhere" }))
-  if (!r) { box.append(el("p", { className: "bad", textContent: ERR[j.err.code] || "Unerwarteter Fehler: " + j.err.message })); return box }
+  if (!r) { box.append(el("p", { className: "bad", textContent: T.err[j.err.code] || T.errOther(j.err.message) })); return box }
   const fits = r.after <= j.opts.limit
-  box.append(el("div", {}, el("div", { className: "num" }, mbn(r.after), el("small", { textContent: "MB" })),
-    el("p", { className: "soft", style: "margin-top:10px", textContent: r.kept ? pg(r.pages) : `vorher ${mb(r.before)}, ${pg(r.pages)}` })))
-  let t = fits ? `Passt in eine E-Mail bis ${j.mail} MB.` : ""
-  if (r.kept) t += fits ? " Die Datei war schon klein genug, du kannst das Original verschicken." : "Diese Datei lässt sich nicht verkleinern, ihre Größe steckt nicht in den Bildern."
-  else if (r.parts) t += `Kleiner würden die Bilder unscharf. Deshalb gibt es ${r.parts.length} Teile, schick jeden in einer eigenen E-Mail.`
-  else if (!fits) t += "Kleiner geht es nicht."
+  box.append(el("div", {}, el("div", { className: "sum" }, el("div", { className: "num" }, mbn(r.after), el("small", { textContent: "MB" })), fits ? postmark(r.parts ? null : j.mail) : null),
+    el("p", { className: "soft", style: "margin-top:10px", textContent: r.kept ? pg(r.pages) : T.before(mb(r.before), pg(r.pages)) })))
+  let t = fits ? T.fits(j.mail) : ""
+  if (r.kept) t += fits ? T.keptFits : T.keptBig
+  else if (r.parts) t += T.split(r.parts.length)
+  else if (!fits) t += T.floor
   box.append(el("p", { textContent: t.trim() }))
   const warn = s => box.append(el("p", { className: "warn", textContent: s }))
-  if (r.strong) warn("Die Bilder sind stark verkleinert. Schau unten nach, ob kleine Schrift noch lesbar ist.")
-  if (r.differs.length) warn(`Bitte prüfen: Seite ${r.differs.slice(0, 12).join(", ")}${r.differs.length > 12 ? " und weitere" : ""} sieht anders aus als im Original.`)
-  if (r.parts ? r.parts.some(p => p.size > j.opts.limit) : !fits) warn("Mindestens eine Seite allein ist zu groß für die E-Mail. Verschicke dafür besser einen Link.")
-  if (r.signed && !r.kept) warn("Die digitale Signatur gilt nur im Original. Heb es auf.")
-  if (r.unlocked && !r.kept) warn("Das neue PDF hat keinen Passwortschutz mehr.")
+  if (r.strong) warn(T.warnStrong)
+  if (r.differs.length) warn(T.warnDiffers(r.differs.slice(0, 12).join(", "), r.differs.length > 12))
+  if (r.parts ? r.parts.some(p => p.size > j.opts.limit) : !fits) warn(T.warnPage)
+  if (r.signed && !r.kept) warn(T.warnSigned)
+  if (r.unlocked && !r.kept) warn(T.warnUnlocked)
   if (!r.kept) {
     const id = "n" + results.indexOf(j), name = el("input", { type: "text", id, value: j.name, oninput: () => { j.name = name.value }, enterKeyHint: "done" })
-    box.append(el("div", { className: "fld" }, el("label", { htmlFor: id, textContent: "Dateiname" }), name))
+    box.append(el("div", { className: "fld" }, el("label", { htmlFor: id, textContent: T.fileName }), name))
     if (r.parts) {
       const list = el("div", { className: "parts" })
-      r.parts.forEach((p, i) => { const b = el("button", { type: "button", textContent: canShare ? "Teilen" : "Speichern", ariaLabel: `Teil ${i + 1} ${canShare ? "teilen" : "speichern"}` }); b.onclick = () => (canShare ? share : store)(`${j.name}_Teil-${i + 1}-von-${r.parts.length}`, p.blob)
-        list.append(el("div", {}, el("div", {}, el("div", { className: "nm", textContent: "Teil " + (i + 1) }), el("div", { className: "soft small", textContent: `${p.from === p.to ? "Seite " + p.from : `Seiten ${p.from} bis ${p.to}`}, ${mb(p.size)}` })), b)) })
+      r.parts.forEach((p, i) => { const b = el("button", { type: "button", textContent: canShare ? T.share : T.save, ariaLabel: `${T.part(i + 1)}: ${canShare ? T.share : T.save}` }); b.onclick = () => (canShare ? share : store)(j.name + T.partFile(i + 1, r.parts.length), p.blob)
+        list.append(el("div", {}, el("div", {}, el("div", { className: "nm", textContent: T.part(i + 1) }), el("div", { className: "soft small", textContent: `${T.range(p.from, p.to)}, ${mb(p.size)}` })), b)) })
       box.append(list)
-      const b = el("button", { type: "button", className: "link", textContent: `Als ein PDF mit ${mb(r.after)} speichern` }); b.onclick = () => store(j.name, r.out)
-      box.append(el("div", { style: "display:grid" }, !j.opts.strong && r.images ? el("button", { type: "button", className: "link", textContent: "Lieber ein einziges PDF, auch wenn Bilder unschärfer werden", onclick: () => run(true, j) }) : null, b))
-    } else if (multi) { const b = el("button", { type: "button", className: "go", textContent: canShare ? "Teilen" : "Speichern" }); b.onclick = () => (canShare ? share : store)(j.name, r.out); box.append(b) }
+      const b = el("button", { type: "button", className: "link", textContent: T.saveWhole(mb(r.after)) }); b.onclick = () => store(j.name, r.out)
+      box.append(el("div", { style: "display:grid" }, !j.opts.strong && r.images ? el("button", { type: "button", className: "link", textContent: T.ratherOne, onclick: () => run(true, j) }) : null, b))
+    } else if (multi) { const b = el("button", { type: "button", className: "go", textContent: canShare ? T.share : T.save }); b.onclick = () => (canShare ? share : store)(j.name, r.out); box.append(b) }
     if (r.images) box.append(compare(r))
   }
   return box
+}
+// Poststempel neben der Größe
+function postmark(limit) {
+  const t = document.createElement("template")
+  t.innerHTML = `<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="49" stroke-dasharray="2 4"/><path d="M14 42h92M14 74h92"/><text x="60" y="67" font-size="25">${T.stamp[0]}</text><text x="60" y="92" font-size="13">${limit ? `${T.stamp[1]} ${limit} MB` : ""}</text><text x="60" y="33" font-size="12">PDF4Mail</text></svg>`
+  return t.content.firstChild
 }
 let uid = 0
 function compare(r) {
   const n = ++uid, src = r.preview.map(p => [p.before, p.after].map(b => { const u = URL.createObjectURL(b); urls.push(u); return u }))
   let i = src.length > 1 ? 1 : 0, side = 1
-  const img = el("img"), view = el("div", { className: "view", tabIndex: 0, title: "Tippen zum Vergrößern" }, img), label = el("span", { style: "font-weight:500" })
-  const set = () => { img.src = src[i][side]; img.alt = `Seite ${r.preview[i].page}, ${side ? "nachher" : "vorher"}`; label.textContent = "Seite " + r.preview[i].page }
+  const img = el("img"), view = el("div", { className: "view", tabIndex: 0, title: T.zoom }, img), label = el("span", { style: "font-weight:500" })
+  const set = () => { img.src = src[i][side]; img.alt = T.alt(r.preview[i].page, side); label.textContent = T.page(r.preview[i].page) }
   view.onclick = e => {
     const b = img.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
     if (view.classList.toggle("z")) { const c = img.getBoundingClientRect(); view.scrollTo(x * c.width - view.clientWidth / 2, y * c.height - view.clientHeight / 2) }
@@ -232,14 +240,16 @@ function compare(r) {
   const opt = (t, v) => el("label", {}, el("input", { className: "sr", type: "radio", name: "cmp" + n, checked: side === v, onchange: () => { side = v; set() } }), el("span", { textContent: t }))
   const step = d => () => { i = (i + d + src.length) % src.length; set() }
   set()
-  return el("div", { className: "look" }, el("h2", { textContent: "Ist alles lesbar?" }), el("div", { className: "two" }, opt("Vorher", 0), opt("Nachher", 1)),
-    src.length > 1 ? el("div", { className: "nav" }, el("button", { type: "button", className: "ic", ariaLabel: "Vorige Seite", onclick: step(-1) }, icon("M15 5l-7 7 7 7")), label, el("button", { type: "button", className: "ic", ariaLabel: "Nächste Seite", onclick: step(1) }, icon("M9 5l7 7-7 7"))) : null,
-    view, el("p", { className: "soft small", textContent: "Tippe auf die Seite, um sie zu vergrößern." }))
+  return el("div", { className: "look" }, el("h2", { textContent: T.readable }), el("div", { className: "two" }, opt(T.sideBefore, 0), opt(T.sideAfter, 1)),
+    src.length > 1 ? el("div", { className: "nav" }, el("button", { type: "button", className: "ic", ariaLabel: T.prev, onclick: step(-1) }, icon("M15 5l-7 7 7 7")), label, el("button", { type: "button", className: "ic", ariaLabel: T.next, onclick: step(1) }, icon("M9 5l7 7-7 7"))) : null,
+    view, el("p", { className: "soft small", textContent: T.zoomHint }))
 }
 settings(); boot()
+try { localStorage.setItem("pdf4mail-lang", lang) } catch {}
+document.querySelector("[data-lang]").onclick = e => { try { localStorage.setItem("pdf4mail-lang", e.currentTarget.dataset.lang) } catch {} }
 
 // ---- App: offline, installieren, PDFs aus anderen Apps ----
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {})
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(new URL("sw.js", import.meta.url)).catch(() => {})
 const standalone = matchMedia("(display-mode:standalone)").matches || navigator.standalone
 let prompt
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; $("install").hidden = false })
@@ -247,10 +257,10 @@ addEventListener("appinstalled", () => { $("install").hidden = true })
 $("install").onclick = async () => { await prompt?.prompt(); $("install").hidden = true }
 $("ios").hidden = standalone || !("standalone" in navigator) || !touch
 
-if (location.search.includes("geteilt")) {
+if (location.search.includes("shared")) {
   history.replaceState(null, "", "./")
   try { // vom Service Worker abgelegte Dateien übernehmen und dort löschen
-    const box = await caches.open("geteilt"), got = []
+    const box = await caches.open("pdf4mail-shared"), got = []
     for (const k of await box.keys()) {
       const res = await box.match(k)
       got.push(new File([await res.blob()], decodeURIComponent(res.headers.get("x-name")), { type: "application/pdf" }))

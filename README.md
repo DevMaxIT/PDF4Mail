@@ -1,73 +1,75 @@
-<img src="app/icons/icon.svg" width="96" alt="Briefklein-Symbol: Briefumschlag mit Dokument">
+<img src="app/icons/icon.svg" width="96" alt="PDF4Mail icon: postage stamp with a document and a 4">
 
-# Briefklein: PDFs für E-Mail verkleinern und zusammenfügen
+**English** | [Deutsch](README.de.md)
 
-Briefklein ist eine kostenlose Web-App, die große PDFs klein genug für den E-Mail-Anhang macht. Du nennst die Grenze deines Postfachs, die passende Qualität findet das Programm selbst. **Alles läuft im Browser, keine Datei wird hochgeladen.**
+# PDF4Mail: shrink and merge PDFs for email
 
-*English: Briefklein is a free, open-source web app that compresses large PDFs to fit an email size limit and merges PDFs, entirely in your browser. No uploads. The interface is in German.*
+PDF4Mail is a free web app that makes large PDFs small enough to attach to an email. You choose your mailbox limit and the app finds the best quality that fits. **Everything runs in your browser. No file is ever uploaded.**
 
 <p>
-  <img src="docs/start.png" width="24%" alt="Startseite mit der Frage: PDF zu groß für die E-Mail?">
-  <img src="docs/liste.png" width="24%" alt="Liste mit drei PDFs, die sich durch Ziehen sortieren lassen">
-  <img src="docs/fertig.png" width="24%" alt="Ergebnis: ein PDF, das in die E-Mail passt">
+  <img src="docs/en-start.png" width="24%" alt="Start screen asking: PDF too big for email?">
+  <img src="docs/en-list.png" width="24%" alt="List of three PDFs that can be reordered by dragging">
+  <img src="docs/en-done.png" width="24%" alt="Result: one PDF that fits the email limit">
 </p>
 
-## Was es kann
+## Features
 
-- **Auf die E-Mail-Grenze verkleinern:** 10, 20, 25, 50 MB oder ein eigener Wert. Dass Anhänge beim Versand um gut ein Drittel wachsen, ist eingerechnet.
-- **Mehrere PDFs zu einem machen:** Reihenfolge durch Ziehen. Links, Lesezeichen, Anhänge und ausfüllbare Formularfelder bleiben erhalten.
-- **Lesbar bleiben:** Nur Bilder und Scans werden neu berechnet, Text bleibt Text. Danach wird jede Seite automatisch mit dem Original verglichen.
-- **Aufteilen, wenn nötig:** Bevor Bilder unleserlich werden, entstehen mehrere PDFs für einzelne E-Mails.
-- **Als App nutzen:** Installierbar, funktioniert offline. Am Handy teilst du das Ergebnis direkt an deine Mail-App, unter Android nimmt Briefklein auch PDFs aus anderen Apps entgegen.
+- **Shrink to an email limit:** 10, 20, 25, 50 MB or your own value. Attachments grow by about a third when sent, and the app allows for that.
+- **Merge several PDFs into one:** Drag to reorder. Links, bookmarks, attachments and fillable form fields are kept.
+- **Stay readable:** Only images and scans are recompressed, text stays text. Every page is then compared with the original automatically.
+- **Split when needed:** Before images become unreadable, the PDF is split into parts for separate emails.
+- **English and German:** The app follows your browser language, and you can switch at the top.
+- **Use it as an app:** Installable and works offline. On phones you can share the result straight to your mail app, and on Android it also accepts PDFs shared from other apps.
 
-Zwei Messwerte mit künstlich erzeugten Test-PDFs bei einer E-Mail-Grenze von 20 MB, gemessen unter Node auf 4 Kernen:
+Two measurements with synthetic test PDFs and a 20 MB email limit, run in Node on 4 cores:
 
-| Datei | Vorher | Nachher | Dauer |
+| File | Before | After | Time |
 |---|---|---|---|
-| Scan, 30 Seiten | 150 MB | 12,4 MB | ca. 39 s |
-| Text mit Fotos, 24 Seiten | 284 MB | 4 MB | ca. 44 s |
+| Scan, 30 pages | 150 MB | 12.4 MB | about 39 s |
+| Text with photos, 24 pages | 284 MB | 4 MB | about 44 s |
 
-## Installieren
+## Install
 
-- **iPhone und iPad:** Seite in Safari öffnen, auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.
-- **Android und Computer:** Auf der Startseite „Als App installieren“ wählen, wenn der Browser es anbietet.
+- **iPhone and iPad:** Open the page in Safari, tap Share, then "Add to Home Screen".
+- **Android and desktop:** Choose "Install as app" on the start screen if your browser offers it.
 
-Nötig ist ein aktueller Browser (Safari ab 16.4, Chrome, Edge oder Firefox).
+You need a current browser (Safari 16.4 or later, Chrome, Edge or Firefox).
 
-## Grenzen
+## Limitations
 
-- Digitale Signaturen und Passwortschutz gehen beim Verkleinern verloren. Die App weist darauf hin.
-- Die Dateigröße ist durch den Arbeitsspeicher des Geräts begrenzt. Getestet sind bis zu 284 MB je Datei am Computer.
-- Große Dateien, die fast nur aus Vektorgrafik bestehen, lassen sich kaum verkleinern, aber aufteilen.
+- Digital signatures and password protection are lost when a PDF is shrunk. The app tells you when this happens.
+- File size is limited by your device's memory. Files up to 284 MB have been tested on a computer.
+- Large files made up almost entirely of vector graphics barely shrink, but they can be split.
 
-## Selbst betreiben
+## Run it yourself
 
-Es gibt keinen Server-Teil und keine Abhängigkeiten zum Installieren, nur Node ab Version 22 für Test und Vorschau.
+There is no server part and nothing to install except Node 22 or later for tests and preview.
 
 ```sh
-npm start                                  # Vorschau auf http://localhost:8080
-npm test                                   # Tests
-npm run build -- https://meine-adresse.de/ # fertige Seite in dist/
+npm start                              # preview at http://localhost:8080
+npm test                               # tests
+npm run build -- https://example.com/  # finished site in dist/
 ```
 
-Den Ordner `dist/` kannst du auf jeden Webspace mit HTTPS legen. **Mit GitHub Pages** geht es automatisch: Repository öffentlich machen, unter *Settings → Pages* als Quelle „GitHub Actions“ wählen und den Ablauf „Testen und veröffentlichen“ starten.
+You can host the `dist/` folder on any HTTPS web space. **GitHub Pages** works automatically: make the repository public, choose "GitHub Actions" as the source under *Settings → Pages*, and run the workflow "Test and publish".
 
-## Aufbau
+## Project layout
 
-| Pfad | Aufgabe |
+| Path | Purpose |
 |---|---|
-| `app/engine.js` | Verkleinern, Zusammenfügen, Aufteilen, Prüfen |
-| `app/worker.js` | führt das im Hintergrund aus |
-| `app/app.js`, `index.html`, `style.css` | Oberfläche |
-| `app/sw.js` | Offline-Betrieb und Empfang geteilter PDFs |
-| `scripts/build.js` | Angaben für Suchmaschinen und feste Version |
+| `app/engine.js` | shrinking, merging, splitting, checking |
+| `app/worker.js` | runs the engine in the background |
+| `app/app.js`, `style.css` | user interface |
+| `app/index.html`, `de/index.html`, `strings.js` | English and German text |
+| `app/sw.js` | offline support and receiving shared PDFs |
+| `scripts/build.js` | search engine metadata and version stamp |
 
-So findet Briefklein die Qualität: Es misst, wie groß jedes Bild auf der Seite erscheint, probiert an wenigen Bildern mehrere Stufen (300 bis 110 Punkte pro Zoll) und nimmt die beste, die unter die Grenze passt.
+How the quality is chosen: the app measures how large each image appears on the page, tries several levels (300 down to 110 dpi) on a few images, and picks the best one that stays under the limit.
 
-## Mitmachen
+## Contributing
 
-Fehler und Ideen gern als Issue. Bitte hänge keine vertraulichen PDFs an, Issues sind öffentlich. Bei Änderungen an `engine.js` sollte `npm test` durchlaufen.
+Bug reports and ideas are welcome as issues, in English or German. Please don't attach confidential PDFs, because issues are public. If you change `engine.js`, make sure `npm test` passes.
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Briefklein nutzt [PDFium](https://pdfium.googlesource.com/pdfium/), [pdf-lib](https://github.com/Hopding/pdf-lib), [MozJPEG](https://github.com/mozilla/mozjpeg) und die Schrift [Barlow](https://github.com/jpt/barlow), Lizenztexte in [app/LIZENZEN.txt](app/LIZENZEN.txt).
+[MIT](LICENSE). PDF4Mail uses [PDFium](https://pdfium.googlesource.com/pdfium/), [pdf-lib](https://github.com/Hopding/pdf-lib), [MozJPEG](https://github.com/mozilla/mozjpeg) and the [Barlow](https://github.com/jpt/barlow) typeface. License texts are in [app/LICENSES.txt](app/LICENSES.txt).

@@ -549,7 +549,7 @@ export async function compress(M, files, opts, on = () => {}) {
 
   on("check", 0)
   const src = out || original, res = openPdf(M, src, out ? "" : files[0].password), differs = []
-  if (res.pages !== pages) throw new Error("Prüfung fehlgeschlagen: Seitenzahl stimmt nicht.")
+  if (res.pages !== pages) throw err("check", "Seitenzahl stimmt nicht")
   for (const s of show) s.after = renderPage(M, res, s.page)
   if (!kept) for (let p = 0; p < pages; p++) {
     const f = fingerprint(M, res, p)
