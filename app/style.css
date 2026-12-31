@@ -74,3 +74,7 @@ details p{padding:0 0 18px;max-width:62ch}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px}.brand svg{height:44px;width:auto}#start header a{min-height:48px;display:grid;place-items:center}
 .nb{white-space:nowrap}
 .sum{display:flex;align-items:center;justify-content:space-between;gap:8px}.mark{flex:none;width:clamp(92px,27vw,128px);height:auto;transform:rotate(-11deg);color:light-dark(#d23a1b,#ff8264);fill:currentColor;font-weight:600;text-anchor:middle}.mark circle,.mark path{fill:none;stroke:currentColor;stroke-width:3}
+.th{position:relative}.th[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;left:-1px;top:-1px;min-width:20px;height:20px;padding:0 4px;background:var(--btn);color:var(--btnInk);font:600 13px/20px Barlow,sans-serif;text-align:center}
+.pos{flex:1;text-align:center;line-height:1.3}.src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.look .ic:disabled{opacity:.25;cursor:default}
+input[type=range]{touch-action:pan-y;width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
+.view{min-height:200px}.view img{transition:opacity .15s .12s}.view.wait img{opacity:.3}.view.none img{visibility:hidden}

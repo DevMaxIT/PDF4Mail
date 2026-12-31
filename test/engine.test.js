@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { deflateSync } from "node:zlib"
-import { init, compress, inspect } from "../app/engine.js"
+import { init, openView, pageImage, compress, inspect } from "../app/engine.js"
 import { init as pdfium } from "../app/lib/pdfium.js"
 import mozjpeg from "../app/lib/mozjpeg.js"
 import { PDFDocument, PDFName, PDFRawStream, PDFDict } from "../app/lib/pdf-lib.js"
@@ -61,6 +61,23 @@ test("fügt zusammen, mit Lesezeichen und getrennten Formularfeldern", async () 
   assert.deepEqual(doc.getForm().getFields().map(f => [f.getName(), f.getText()]), [["Datei1.name", "Anna"], ["Datei2.name", "Ben"]])
   const first = doc.catalog.lookup(PDFName.of("Outlines"), PDFDict).lookup(PDFName.of("First"), PDFDict)
   assert.equal(first.lookup(PDFName.of("Title")).decodeText(), "eins")
+})
+
+test("behält die Reihenfolge der Liste, auch gegen das Alphabet", async () => {
+  const make = async sizes => { const d = await PDFDocument.create(); sizes.forEach(w => d.addPage([w, 500])); return d.save() }
+  const r = await compress(M, [file("z.pdf", await make([310, 320])), file("a.pdf", await make([330])), file("m.pdf", await make([340, 350]))], { limit: 1e6 })
+  assert.deepEqual((await open(r.out)).getPages().map(p => p.getWidth()), [310, 320, 330, 340, 350])
+})
+
+test("zeigt jede Seite einzeln an, ohne alles zu laden", async () => {
+  const src = await scan(3)
+  let read = 0
+  const v = openView(M, src.length, (a, n) => { read += n; return src.subarray(a, a + n) })
+  assert.equal(v.pages, 3)
+  assert.deepEqual([...pageImage(M, v, 2).slice(0, 2)], [0xff, 0xd8])
+  assert.ok(read < src.length * 0.7, `gelesen: ${read} von ${src.length}`)
+  v.close()
+  assert.equal(openView(M, 5, () => new Uint8Array(5)), null)
 })
 
 test("teilt auf, wenn es sonst unleserlich würde", async () => {

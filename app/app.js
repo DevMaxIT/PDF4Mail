@@ -102,11 +102,13 @@ function move(f, to) {
   const other = files[to]
   files[i] = other; files[to] = f
   to > i ? f.li.before(other.li) : f.li.after(other.li)
+  draw()
 }
 function draw() {
   const ok = ready(), many = ok.length > 1, busy = files.some(f => f.busy), pw = files.some(f => f.err?.code === "password")
   $("lh").textContent = files.length === 1 ? T.yourPdf : T.nPdfs(files.length)
   files.forEach(f => { f.grip.hidden = files.length < 2; f.li.classList.toggle("solo", files.length < 2) })
+  files.forEach(f => { const i = joining() ? ok.indexOf(f) : -1; f.li.firstChild.dataset.n = i < 0 ? "" : i + 1 })
   $("sortHint").hidden = !joining(); $("mode").hidden = !many
   $("more").textContent = files.length > 1 ? T.more : T.moreOne
   $("go").disabled = busy || pw || !ok.length || dead
@@ -216,7 +218,7 @@ function card(j, multi) {
       const b = el("button", { type: "button", className: "link", textContent: T.saveWhole(mb(r.after)) }); b.onclick = () => store(j.name, r.out)
       box.append(el("div", { style: "display:grid" }, !j.opts.strong && r.images ? el("button", { type: "button", className: "link", textContent: T.ratherOne, onclick: () => run(true, j) }) : null, b))
     } else if (multi) { const b = el("button", { type: "button", className: "go", textContent: canShare ? T.share : T.save }); b.onclick = () => (canShare ? share : store)(j.name, r.out); box.append(b) }
-    if (r.images) box.append(compare(r))
+    box.append(compare(j))
   }
   return box
 }
@@ -226,23 +228,52 @@ function postmark(limit) {
   t.innerHTML = `<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="49" stroke-dasharray="2 4"/><path d="M14 42h92M14 74h92"/><text x="60" y="67" font-size="25">${T.stamp[0]}</text><text x="60" y="92" font-size="13">${limit ? `${T.stamp[1]} ${limit} MB` : ""}</text><text x="60" y="33" font-size="12">PDF4Mail</text></svg>`
   return t.content.firstChild
 }
+// Vorher und nachher für jede Seite. Gezeichnet wird nur, was gerade zu sehen ist, und die Seite danach.
 let uid = 0
-function compare(r) {
-  const n = ++uid, src = r.preview.map(p => [p.before, p.after].map(b => { const u = URL.createObjectURL(b); urls.push(u); return u }))
-  let i = src.length > 1 ? 1 : 0, side = 1
-  const img = el("img"), view = el("div", { className: "view", tabIndex: 0, title: T.zoom }, img), label = el("span", { style: "font-weight:500" })
-  const set = () => { img.src = src[i][side]; img.alt = T.alt(r.preview[i].page, side); label.textContent = T.page(r.preview[i].page) }
+function compare(j) {
+  const n = ++uid, total = j.res.pages, shots = new Map()
+  let i = 0, side = 1, busy = false
+  const img = el("img", { alt: "" }), view = el("div", { className: "view", tabIndex: 0, title: T.zoom }, img), label = el("div", { className: "pos", ariaLive: "polite" })
+  const slide = el("input", { type: "range", min: 1, max: total, value: 1, ariaLabel: T.jump })
+  const source = p => { let k = 0; while (p >= j.files[k].pages) p -= j.files[k++].pages; return { f: j.files[k], k, p } }
+  const job = (p, s) => { if (s) return { view: `${n}-neu`, blob: j.res.out, page: p }; const o = source(p); return { view: `${n}-${o.k}`, blob: o.f.file, password: o.f.password, page: o.p } }
+  const key = (p, s) => p + "/" + s
+  async function load() { // immer nur ein Auftrag, danach zählt, was dann zu sehen ist
+    if (busy) return
+    const next = [[i, side], [i + 1, side], [i, 1 - side]].find(([p, s]) => p < total && !shots.has(key(p, s)))
+    if (!next) return
+    busy = true
+    let u = null
+    try { u = URL.createObjectURL(await ask(job(...next))); urls.push(u) } catch { /* bleibt null */ }
+    busy = false
+    if (!view.isConnected) return
+    shots.set(key(...next), u)
+    for (const [k, old] of shots) { if (shots.size <= 12) break; const [p] = k.split("/"); if (Math.abs(p - i) > 1) { shots.delete(k); if (old) { URL.revokeObjectURL(old); urls.splice(urls.indexOf(old), 1) } } }
+    paint(); load()
+  }
+  function paint() {
+    const u = shots.get(key(i, side)), o = source(i)
+    label.replaceChildren(el("div", { style: "font-weight:500", textContent: T.pageOf(i + 1, total) }), ...(j.files.length > 1 ? [el("div", { className: "soft small src", textContent: T.from(o.f.file.name, o.p + 1) })] : []))
+    prev.disabled = !i; next.disabled = i === total - 1; slide.value = i + 1
+    view.classList.toggle("wait", u === undefined); view.classList.toggle("none", u === null)
+    if (u) { if (img.src !== u) img.src = u; img.alt = T.alt(i + 1, side) }
+  }
+  const go = p => { p = Math.min(total - 1, Math.max(0, p)); if (p === i) return; i = p; view.classList.remove("z"); view.scrollTo(0, 0); paint(); load() }
   view.onclick = e => {
     const b = img.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
     if (view.classList.toggle("z")) { const c = img.getBoundingClientRect(); view.scrollTo(x * c.width - view.clientWidth / 2, y * c.height - view.clientHeight / 2) }
   }
-  view.onkeydown = e => { if (e.key === "Enter") view.classList.toggle("z") }
-  const opt = (t, v) => el("label", {}, el("input", { className: "sr", type: "radio", name: "cmp" + n, checked: side === v, onchange: () => { side = v; set() } }), el("span", { textContent: t }))
-  const step = d => () => { i = (i + d + src.length) % src.length; set() }
-  set()
+  view.onkeydown = e => { if (e.key === "Enter") view.classList.toggle("z"); const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !view.classList.contains("z")) { e.preventDefault(); go(i + d) } }
+  let from
+  view.addEventListener("touchstart", e => { from = e.touches.length === 1 && !view.classList.contains("z") ? e.touches[0] : null }, { passive: true })
+  view.addEventListener("touchend", e => { if (!from) return; const t = e.changedTouches[0], dx = t.clientX - from.clientX, dy = t.clientY - from.clientY; if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(i - Math.sign(dx)) })
+  slide.oninput = () => go(slide.value - 1)
+  const opt = (t, v) => el("label", {}, el("input", { className: "sr", type: "radio", name: "cmp" + n, checked: side === v, onchange: () => { side = v; paint(); load() } }), el("span", { textContent: t }))
+  const prev = el("button", { type: "button", className: "ic", ariaLabel: T.prev, onclick: () => go(i - 1) }, icon("M15 5l-7 7 7 7")), next = el("button", { type: "button", className: "ic", ariaLabel: T.next, onclick: () => go(i + 1) }, icon("M9 5l7 7-7 7"))
+  paint(); setTimeout(load)
   return el("div", { className: "look" }, el("h2", { textContent: T.readable }), el("div", { className: "two" }, opt(T.sideBefore, 0), opt(T.sideAfter, 1)),
-    src.length > 1 ? el("div", { className: "nav" }, el("button", { type: "button", className: "ic", ariaLabel: T.prev, onclick: step(-1) }, icon("M15 5l-7 7 7 7")), label, el("button", { type: "button", className: "ic", ariaLabel: T.next, onclick: step(1) }, icon("M9 5l7 7-7 7"))) : null,
-    view, el("p", { className: "soft small", textContent: T.zoomHint }))
+    total > 1 ? el("div", { className: "nav" }, prev, label, next) : null, total > 2 ? slide : null,
+    view, el("p", { className: "soft small", textContent: total > 1 ? T.zoomHint : T.zoomHintOne }))
 }
 settings(); boot()
 try { localStorage.setItem("pdf4mail-lang", lang) } catch {}

@@ -436,13 +436,29 @@ export async function inspect(M, bytes, password) {
   return out
 }
 
+/** Öffnet ein PDF zum Anzeigen. readAt(pos, länge) liefert Bytes, so muss nie die ganze Datei in den Speicher. */
+export function openView(M, size, readAt, password = "") {
+  const lib = M.P.pdfium, mem = alloc(M, 12)
+  const block = lib.addFunction((_, pos, buf, n) => {
+    try { heap(M).set(readAt(pos >>> 0, n >>> 0), buf >>> 0); return 1 } catch { return 0 }
+  }, "iiiii")
+  new Uint32Array(heap(M).buffer, mem, 3).set([size, block, 0])
+  const doc = M.P.FPDF_LoadCustomDocument(mem, password), done = () => { lib.removeFunction(block); free(M, mem) }
+  if (!doc) { done(); return null }
+  return { doc, pages: M.P.FPDF_GetPageCount(doc), close() { M.P.FPDF_CloseDocument(doc); done() } }
+}
+/** Zeichnet eine Seite (ab 0) als JPEG */
+export const pageImage = (M, d, i) => renderPage(M, d, i)
+/** Ersatz für openView bei beschädigten Dateien, liest alles */
+export const openFull = async (M, bytes, password) => (await openAny(M, bytes, password)).d
+
 /**
  * files: [{ name, password, read() → Promise<Uint8Array> }], mehrere werden zu einem PDF
  * opts: { limit: Bytes, gray, strong } · on(phase, anteil)
  */
 export async function compress(M, files, opts, on = () => {}) {
   const LV = opts.strong ? [...LEVELS, ...STRONG] : LEVELS, joined = files.length > 1
-  const srcs = [], prints = [], images = new Map(), shots = []
+  const srcs = [], prints = [], images = new Map()
   let before = 0, signed = false, unlocked = false, original
 
   for (const [i, f] of files.entries()) {
@@ -470,13 +486,10 @@ export async function compress(M, files, opts, on = () => {}) {
         doc.catalog.delete(N("Perms")); get(doc.catalog, "AcroForm").delete(N("SigFlags"))
         for (const o of doc.context.indirectObjects.values()) if (o instanceof PDFDict && isName(o.get(N("FT")), "Sig")) o.delete(N("V"))
       }
-      const found = findImages(doc), weight = measure(M, d, doc, found.images, n => tick(0.2 + 0.2 * n / d.pages))
+      const found = findImages(doc)
+      measure(M, d, doc, found.images, n => tick(0.2 + 0.2 * n / d.pages))
       for (const [k, v] of found.images) images.set(k, v)
-      const at = prints.length
       for (let p = 0; p < d.pages; p++) { prints.push(fingerprint(M, d, p)); tick(0.4 + 0.5 * (p + 1) / d.pages) }
-      // Vorschau: erste Seite und die Seiten mit den meisten Bilddaten
-      const heavy = weight.map((w, p) => [w, p]).sort((a, b) => b[0] - a[0]).map(x => x[1])
-      for (const p of [...new Set([0, ...heavy])].slice(0, joined ? 2 : 5)) shots.push({ page: at + p, weight: weight[p], before: renderPage(M, d, p) })
       srcs.push({ doc, name: f.name })
     } finally { d.close() }
     tick(1)
@@ -484,7 +497,6 @@ export async function compress(M, files, opts, on = () => {}) {
   const doc = joined ? await join(srcs) : srcs[0].doc, pages = prints.length
   srcs.length = 0
   if (joined) { original = null; for (const [ref, o] of doc.context.indirectObjects) { const im = images.get(o); if (im) im.ref = ref } }
-  const show = shots.sort((a, b) => b.weight - a.weight).slice(0, 6).sort((a, b) => a.page - b.page)
 
   sweep(doc.context)
   const ctx = doc.context, info = findImages(doc)
@@ -550,7 +562,6 @@ export async function compress(M, files, opts, on = () => {}) {
   on("check", 0)
   const src = out || original, res = openPdf(M, src, out ? "" : files[0].password), differs = []
   if (res.pages !== pages) throw err("check", "Seitenzahl stimmt nicht")
-  for (const s of show) s.after = renderPage(M, res, s.page)
   if (!kept) for (let p = 0; p < pages; p++) {
     const f = fingerprint(M, res, p)
     if (f.some((v, k) => Math.abs(v - prints[p][k]) > 12)) differs.push(p + 1)
@@ -565,7 +576,7 @@ export async function compress(M, files, opts, on = () => {}) {
     parts = await split(whole, pages, opts.limit, f => on("split", f))
   }
   return { before, after, pages, level: done.size ? LV[level] : null, images: done.size, strong: level >= LEVELS.length,
-    out, kept, signed, unlocked, parts, differs, preview: show.map(s => ({ page: s.page + 1, before: s.before, after: s.after })) }
+    out, kept, signed, unlocked, parts, differs }
 }
 
 async function split(bytes, pages, limit, on) {

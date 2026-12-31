@@ -1,4 +1,4 @@
-import { init, compress, inspect } from "./engine.js"
+import { init, compress, inspect, openView, openFull, pageImage } from "./engine.js"
 import { init as pdfium } from "./lib/pdfium.js"
 import mozjpeg from "./lib/mozjpeg.js"
 
@@ -16,7 +16,19 @@ const read = async f => {
   catch { throw Object.assign(new Error("Datei nicht lesbar"), { code: "read" }) }
 }
 
-// Aufträge strikt nacheinander: { id, inspect: Datei, password } oder { id, files: [{ file, password }], opts }
+// Für die Vorschau bleiben höchstens zwei PDFs offen: das Original und das Ergebnis
+const views = new Map()
+async function view(M, key, blob, password) {
+  let d = views.get(key)
+  if (d) return d
+  if (views.size > 1) { const [k, old] = views.entries().next().value; old.close(); views.delete(k) }
+  const sync = new FileReaderSync()
+  d = openView(M, blob.size, (a, n) => new Uint8Array(sync.readAsArrayBuffer(blob.slice(a, a + n))), password) || await openFull(M, await read(blob), password)
+  views.set(key, d)
+  return d
+}
+
+// Aufträge strikt nacheinander: { id, view: Schlüssel, blob, page, password }, { id, inspect: Datei, password } oder { id, files: [{ file, password }], opts }
 let chain = Promise.resolve()
 onmessage = ({ data }) => { chain = chain.then(() => work(data)) }
 
@@ -29,10 +41,13 @@ async function work(d) {
       postMessage({ type: "done", id: d.id, result: { pages: r.pages, thumb: r.thumb && jpg(r.thumb) } })
       return
     }
+    if (d.view) {
+      const img = jpg(pageImage(M, await view(M, d.view, d.blob, d.password), d.page))
+      return postMessage({ type: "done", id: d.id, result: img })
+    }
     const r = await compress(M, d.files.map(f => ({ name: f.file.name, password: f.password, read: () => read(f.file) })), d.opts, on)
     r.out = r.out && pdf(r.out)
     r.parts = r.parts?.map(p => ({ from: p.from, to: p.to, size: p.data.length, blob: pdf(p.data) }))
-    r.preview = r.preview.map(p => ({ page: p.page, before: jpg(p.before), after: jpg(p.after) }))
     postMessage({ type: "done", id: d.id, result: r })
   } catch (e) {
     const mem = e instanceof RangeError || e instanceof WebAssembly.RuntimeError || /memory|alloc/i.test(e.message)
