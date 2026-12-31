@@ -18,8 +18,7 @@
     <p>Hier verkleinerst du es, und es bleibt lesbar. Aus mehreren PDFs kannst du eins machen.</p>
     <button class="go" id="pick" type="button">PDFs auswählen</button>
     <p class="small" id="info">Deine Dateien bleiben auf diesem Gerät. <a href="#about">So funktioniert es</a></p>
-    <button class="small inst" id="install" type="button" hidden>Als App installieren</button>
-    <p class="small" id="ios" hidden>Als App: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.</p>
+    <button class="small inst" id="toApp" type="button">Als App installieren</button>
   </div>
   <div class="art" id="art" aria-hidden="true"><svg viewBox="0 0 720 400">
     <path d="M70 190L360 20l290 170v210H70z" fill="#a92f16"/>
@@ -32,6 +31,18 @@
 <article id="about">
   <h2 class="big">PDF verkleinern, ohne es hochzuladen</h2>
   <p>PDF4Mail macht große PDFs klein genug für den E-Mail-Anhang und fügt mehrere PDFs zu einem zusammen. Du nennst nur die Grenze deines Postfachs, die passende Qualität findet das Programm selbst. Es läuft im Browser auf Handy und Computer und nach dem ersten Öffnen auch ohne Internet.</p>
+  <div id="app">
+    <h2 tabindex="-1">PDF4Mail als App</h2>
+    <p>Leg PDF4Mail auf deinen Home-Bildschirm. Dann öffnet es sich mit einem Tipp in einem eigenen Fenster, auch ohne Internet. Einen App Store brauchst du dafür nicht.</p>
+    <div id="mine" hidden><p class="small soft">Passend für dein Gerät</p><button class="go" id="install" type="button" hidden>Jetzt installieren</button></div>
+    <details id="others"><summary>Anleitungen für andere Geräte</summary>
+    <div class="how" data-os="ios"><h3>iPhone und iPad</h3><p class="warn" hidden>Du bist gerade nicht in Safari. Öffne diese Seite zuerst dort.</p><ol><li>Tippe in Safari auf „Teilen“ <svg class="shr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. Siehst du es nicht, tippe zuerst auf die drei Punkte.</li><li>Scrolle nach unten und wähle „Zum Home-Bildschirm“.</li><li>Tippe auf „Hinzufügen“. Falls „Als Web-App öffnen“ erscheint, lass es eingeschaltet.</li></ol></div>
+    <div class="how" data-os="android"><h3>Android mit Chrome, Edge oder Firefox</h3><p class="warn" hidden>Du hast die Seite in einer anderen App geöffnet. Öffne sie zuerst in Chrome.</p><ol><li>Tippe oben oder unten im Browser auf das Menü mit den drei Punkten.</li><li>Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li><li>Bestätige mit „Installieren“ oder „Hinzufügen“.</li></ol></div>
+    <div class="how" data-os="samsung"><h3>Samsung Internet</h3><ol><li>Tippe unten rechts auf das Menü mit den drei Strichen.</li><li>Wähle „Seite hinzufügen zu“ und dann „Startbildschirm“.</li><li>Bestätige mit „Hinzufügen“.</li></ol></div>
+    <div class="how" data-os="mac"><h3>Mac mit Safari</h3><ol><li>Klicke oben in der Menüleiste auf „Ablage“.</li><li>Wähle „Zum Dock hinzufügen“. Das gibt es ab macOS 14.</li><li>Klicke auf „Hinzufügen“.</li></ol></div>
+    <div class="how" data-os="desktop"><h3>Computer mit Chrome oder Edge</h3><p class="warn" hidden>Firefox kann das am Computer meist nicht. Öffne die Seite dafür in Chrome oder Edge.</p><ol><li>Klicke rechts in der Adressleiste auf das Symbol zum Installieren. Fehlt es, schau im Browser-Menü nach.</li><li>Bestätige mit „Installieren“.</li></ol></div>
+    </details>
+  </div><!--/app-->
   <h2>Fragen und Antworten</h2>
   <details open><summary>Wie verkleinere ich ein PDF für eine <span class="nb">E-Mail?</span></summary><p>PDF auswählen, die Grenze deines Postfachs einstellen (voreingestellt sind 20 MB) und auf „Verkleinern“ tippen. Danach speicherst oder teilst du die fertige Datei.</p></details>
   <details><summary>Werden meine PDFs hochgeladen?</summary><p>Nein. Alles wird in deinem Browser berechnet, die Dateien verlassen dein Gerät nicht. Der Quellcode ist offen und lässt sich nachprüfen.</p></details>

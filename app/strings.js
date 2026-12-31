@@ -22,6 +22,7 @@ export const strings = {
     warnPage: "At least one page on its own is too big for the email. Send a link for it instead.", warnSigned: "The digital signature is only valid in the original. Keep it.", warnUnlocked: "The new PDF is no longer password protected.",
     fileName: "File name", share: "Share", save: "Save", part: i => "Part " + i, partFile: (i, n) => `_part-${i}-of-${n}`,
     range: (a, b) => a === b ? "Page " + a : `Pages ${a} to ${b}`, saveWhole: size => `Save as one PDF of ${size}`, ratherOne: "I’d rather have one PDF, even if images get blurrier",
+    toHome: "Add to home screen",
     zoom: "Tap to zoom", pageOf: (i, n) => `Page ${i} of ${n}`, from: (name, p) => `${name}, page ${p}`, jump: "Go to page", alt: (n, after) => `Page ${n}, ${after ? "after" : "before"}`, readable: "Is everything readable?", sideBefore: "Before", sideAfter: "After", prev: "Previous page", next: "Next page", zoomHint: "Swipe to turn pages, tap to zoom in.", zoomHintOne: "Tap the page to zoom in.",
   },
   de: {
@@ -46,6 +47,7 @@ export const strings = {
     warnPage: "Mindestens eine Seite allein ist zu groß für die E-Mail. Verschicke dafür besser einen Link.", warnSigned: "Die digitale Signatur gilt nur im Original. Heb es auf.", warnUnlocked: "Das neue PDF hat keinen Passwortschutz mehr.",
     fileName: "Dateiname", share: "Teilen", save: "Speichern", part: i => "Teil " + i, partFile: (i, n) => `_Teil-${i}-von-${n}`,
     range: (a, b) => a === b ? "Seite " + a : `Seiten ${a} bis ${b}`, saveWhole: size => `Als ein PDF mit ${size} speichern`, ratherOne: "Lieber ein einziges PDF, auch wenn Bilder unschärfer werden",
+    toHome: "Zum Home-Bildschirm hinzufügen",
     zoom: "Tippen zum Vergrößern", pageOf: (i, n) => `Seite ${i} von ${n}`, from: (name, p) => `${name}, Seite ${p}`, jump: "Zu Seite springen", alt: (n, after) => `Seite ${n}, ${after ? "nachher" : "vorher"}`, readable: "Ist alles lesbar?", sideBefore: "Vorher", sideAfter: "Nachher", prev: "Vorige Seite", next: "Nächste Seite", zoomHint: "Wische zum Blättern, tippe zum Vergrößern.", zoomHintOne: "Tippe auf die Seite, um sie zu vergrößern.",
   },
 }

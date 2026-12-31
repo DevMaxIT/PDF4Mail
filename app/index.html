@@ -19,8 +19,7 @@
     <p>Shrink it here and keep it readable. You can also merge several PDFs into one.</p>
     <button class="go" id="pick" type="button">Choose PDFs</button>
     <p class="small" id="info">Your files stay on this device. <a href="#about">How it works</a></p>
-    <button class="small inst" id="install" type="button" hidden>Install as app</button>
-    <p class="small" id="ios" hidden>As an app: tap Share in Safari, then “Add to Home Screen”.</p>
+    <button class="small inst" id="toApp" type="button">Install as app</button>
   </div>
   <div class="art" id="art" aria-hidden="true"><svg viewBox="0 0 720 400">
     <path d="M70 190L360 20l290 170v210H70z" fill="#a92f16"/>
@@ -33,6 +32,18 @@
 <article id="about">
   <h2 class="big">Shrink a PDF without uploading it</h2>
   <p>PDF4Mail makes large PDFs small enough to attach to an email and merges several PDFs into one. You only set your mailbox limit, and the app finds the best quality that fits. It runs in the browser on phones and computers, and works offline after the first visit.</p>
+  <div id="app">
+    <h2 tabindex="-1">PDF4Mail as an app</h2>
+    <p>Put PDF4Mail on your home screen. It then opens with one tap in its own window, even without internet. You don’t need an app store.</p>
+    <div id="mine" hidden><p class="small soft">For your device</p><button class="go" id="install" type="button" hidden>Install now</button></div>
+    <details id="others"><summary>Instructions for other devices</summary>
+    <div class="how" data-os="ios"><h3>iPhone and iPad</h3><p class="warn" hidden>You are not in Safari right now. Open this page there first.</p><ol><li>In Safari, tap “Share” <svg class="shr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. If you don’t see it, tap the three dots first.</li><li>Scroll down and choose “Add to Home Screen”.</li><li>Tap “Add”. If you see “Open as Web App”, leave it switched on.</li></ol></div>
+    <div class="how" data-os="android"><h3>Android with Chrome, Edge or Firefox</h3><p class="warn" hidden>You opened this page inside another app. Open it in Chrome first.</p><ol><li>Tap the three-dot menu at the top or bottom of the browser.</li><li>Choose “Install app” or “Add to Home screen”.</li><li>Confirm with “Install” or “Add”.</li></ol></div>
+    <div class="how" data-os="samsung"><h3>Samsung Internet</h3><ol><li>Tap the menu with three lines at the bottom right.</li><li>Choose “Add page to”, then “Home screen”.</li><li>Confirm with “Add”.</li></ol></div>
+    <div class="how" data-os="mac"><h3>Mac with Safari</h3><ol><li>Click “File” in the menu bar at the top.</li><li>Choose “Add to Dock”. This needs macOS 14 or later.</li><li>Click “Add”.</li></ol></div>
+    <div class="how" data-os="desktop"><h3>Computer with Chrome or Edge</h3><p class="warn" hidden>Firefox usually can’t do this on a computer. Open the page in Chrome or Edge instead.</p><ol><li>Click the install icon on the right of the address bar. If it isn’t there, look in the browser menu.</li><li>Confirm with “Install”.</li></ol></div>
+    </details>
+  </div><!--/app-->
   <h2>Questions and answers</h2>
   <details open><summary>How do I shrink a PDF for email?</summary><p>Choose the PDF, set your mailbox limit (20 MB by default) and tap “Shrink”. Then save or share the finished file.</p></details>
   <details><summary>Are my PDFs uploaded?</summary><p>No. Everything is processed in your browser and the files never leave your device. The source code is open, so you can check for yourself.</p></details>

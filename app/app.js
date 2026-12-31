@@ -1,4 +1,5 @@
 import { strings } from "./strings.js"
+import { device } from "./device.js"
 if (document.documentElement.dataset.go) await new Promise(() => {}) // Weiterleitung läuft
 const lang = document.documentElement.lang, T = strings[lang]
 const $ = i => document.getElementById(i)
@@ -282,11 +283,18 @@ document.querySelector("[data-lang]").onclick = e => { try { localStorage.setIte
 // ---- App: offline, installieren, PDFs aus anderen Apps ----
 if ("serviceWorker" in navigator) navigator.serviceWorker.register(new URL("sw.js", import.meta.url)).catch(() => {})
 const standalone = matchMedia("(display-mode:standalone)").matches || navigator.standalone
+const mine = device(navigator.userAgent, navigator.maxTouchPoints), how = $("others").querySelector(`[data-os=${mine.os}]`)
+if (mine.other) how.querySelector(".warn").hidden = false
+$("mine").append(how); $("mine").hidden = false
+$("app").hidden = $("toApp").hidden = !!standalone
+if (["ios", "android", "samsung"].includes(mine.os)) $("toApp").textContent = T.toHome
+// Manche Browser bieten einen direkten Dialog an, sonst hilft die Anleitung
 let prompt
+const install = async () => { const p = prompt; prompt = null; $("install").hidden = true; await p.prompt() }
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; $("install").hidden = false })
-addEventListener("appinstalled", () => { $("install").hidden = true })
-$("install").onclick = async () => { await prompt?.prompt(); $("install").hidden = true }
-$("ios").hidden = standalone || !("standalone" in navigator) || !touch
+addEventListener("appinstalled", () => { $("app").hidden = $("toApp").hidden = true })
+$("install").onclick = install
+$("toApp").onclick = () => { if (prompt) return install(); $("app").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); $("app").querySelector("h2").focus({ preventScroll: true }) }
 
 if (location.search.includes("shared")) {
   history.replaceState(null, "", "./")

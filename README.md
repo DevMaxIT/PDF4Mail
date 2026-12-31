@@ -30,6 +30,8 @@ Two measurements with synthetic test PDFs and a 20 MB email limit, run in Node o
 
 ## Install
 
+The page detects your device and shows matching steps under "PDF4Mail as an app".
+
 - **iPhone and iPad:** Open the page in Safari, tap Share, then "Add to Home Screen".
 - **Android and desktop:** Choose "Install as app" on the start screen if your browser offers it.
 

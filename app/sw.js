@@ -2,7 +2,7 @@
 const VERSION = "dev"
 const CACHE = "pdf4mail-" + VERSION
 const FILES = [
-  "./", "de/", "style.css", "lang.js", "strings.js", "app.js", "worker.js", "engine.js", "manifest.webmanifest", "manifest.de.webmanifest", "LICENSES.txt", "llms.txt",
+  "./", "de/", "style.css", "lang.js", "strings.js", "device.js", "app.js", "worker.js", "engine.js", "manifest.webmanifest", "manifest.de.webmanifest", "LICENSES.txt", "llms.txt",
   "lib/pdfium.js", "lib/pdfium.wasm", "lib/pdf-lib.js", "lib/mozjpeg.js", "lib/mozjpeg.wasm",
   "fonts/barlow-400.woff2", "fonts/barlow-500.woff2", "fonts/barlow-600.woff2",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",

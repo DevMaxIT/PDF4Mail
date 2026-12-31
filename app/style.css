@@ -78,3 +78,7 @@ details p{padding:0 0 18px;max-width:62ch}
 .pos{flex:1;text-align:center;line-height:1.3}.src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.look .ic:disabled{opacity:.25;cursor:default}
 input[type=range]{touch-action:pan-y;width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
 .view{min-height:200px}.view img{transition:opacity .15s .12s}.view.wait img{opacity:.3}.view.none img{visibility:hidden}
+#app{display:grid;gap:16px;scroll-margin-top:12px}#app h2:focus{outline:0}#mine{display:grid;gap:14px;border:1.5px solid var(--ink);border-radius:4px;padding:16px}#about #app details{margin-top:0}
+h3{margin:0;font-weight:600;font-size:17px}.how{display:grid;gap:10px}details .how{padding-bottom:22px}.how ol{list-style:none;display:grid;gap:10px;counter-reset:s}
+.how li{position:relative;padding-left:38px;min-height:26px;counter-increment:s}.how li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;background:var(--sun);color:var(--on);font-weight:600;font-size:15px;line-height:26px;text-align:center}
+.shr{width:20px;height:20px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

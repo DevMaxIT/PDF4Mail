@@ -29,6 +29,8 @@ Zwei Messwerte mit künstlich erzeugten Test-PDFs bei einer E-Mail-Grenze von 20
 
 ## Installieren
 
+Die Seite erkennt dein Gerät und zeigt unter „PDF4Mail als App“ die passende Anleitung.
+
 - **iPhone und iPad:** Seite in Safari öffnen, auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.
 - **Android und Computer:** Auf der Startseite „Als App installieren“ wählen, wenn der Browser es anbietet.
 
