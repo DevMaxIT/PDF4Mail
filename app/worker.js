@@ -8,6 +8,7 @@ const wasm = async f => {
   return new Uint8Array(await r.arrayBuffer())
 }
 const ready = Promise.all([wasm("pdfium.wasm"), wasm("mozjpeg.wasm")]).then(([p, j]) => init(pdfium, p, mozjpeg, j))
+ready.then(() => postMessage({ type: "ready" }), () => {})
 ready.catch(e => postMessage({ type: "error", code: "load", message: e.message }))
 
 const pdf = b => new Blob([b], { type: "application/pdf" }), jpg = b => new Blob([b], { type: "image/jpeg" })

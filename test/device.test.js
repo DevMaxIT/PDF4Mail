@@ -4,7 +4,8 @@ import { device } from "../app/device.js"
 const ios = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ", mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/", and = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) "
 for (const [name, ua, touch, os, other] of [
   ["iPhone Safari", ios + "Version/26.0 Mobile/15E148 Safari/604.1", 5, "ios", false],
-  ["iPhone Chrome", ios + "CriOS/140.0 Mobile/15E148 Safari/604.1", 5, "ios", true],
+  ["iPhone Chrome", ios + "CriOS/140.0 Mobile/15E148 Safari/604.1", 5, "ios-chrome", false],
+  ["iPhone Firefox", ios + "FxiOS/140.0 Mobile/15E148 Safari/604.1", 5, "ios", true],
   ["iPhone in Instagram", ios + "Mobile/15E148 Instagram 390.0", 5, "ios", true],
   ["iPad meldet sich als Mac", mac + "605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", 5, "ios", false],
   ["Mac Safari", mac + "605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", 0, "mac", false],

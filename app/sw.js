@@ -11,6 +11,11 @@ const FILES = [
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))))
 
+// Die Seite bittet darum, solange sie unbenutzt ist. Andere offene Tabs könnten gerade rechnen, dann wird gewartet.
+self.addEventListener("message", e => {
+  if (e.data === "update") e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(c => c.length < 2 && self.skipWaiting()))
+})
+
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("pdf4mail-") && k !== CACHE && k !== "pdf4mail-shared") await caches.delete(k)
   await self.clients.claim()

@@ -16,12 +16,14 @@ function show(id) {
 }
 
 // ---- Rechenkern ----
-let worker, seq = 0, dead = false
+let worker, seq = 0, dead = false, loadedNow
+const loaded = new Promise(ok => { loadedNow = ok })
 const open = new Map()
 function boot() {
   worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" })
   worker.onmessage = ({ data: d }) => {
     if (d.type === "error" && d.id == null) return fail({ code: "load" }, true)
+    if (d.type === "ready") return loadedNow()
     const job = open.get(d.id)
     if (!job) return
     if (d.type === "progress") return job.on?.(d)
@@ -281,13 +283,28 @@ try { localStorage.setItem("pdf4mail-lang", lang) } catch {}
 document.querySelector("[data-lang]").onclick = e => { try { localStorage.setItem("pdf4mail-lang", e.currentTarget.dataset.lang) } catch {} }
 
 // ---- App: offline, installieren, PDFs aus anderen Apps ----
-if ("serviceWorker" in navigator) navigator.serviceWorker.register(new URL("sw.js", import.meta.url)).catch(() => {})
+// Eine neue Version wird nur übernommen, solange auf dieser Seite noch nichts getan wurde, sonst beim nächsten Laden
+if ("serviceWorker" in navigator) {
+  let used = false, asked = false
+  for (const t of ["pointerdown", "keydown", "drop"]) addEventListener(t, () => { used = true }, { capture: true, once: true })
+  const fresh = () => !used && !files.length && !location.search.includes("shared")
+  // Erst wenn alles geladen ist: Solange die alte Version noch Dateien ausliefert, bleibt die Übernahme in Chromium hängen
+  const offer = async w => {
+    await loaded; await new Promise(ok => setTimeout(ok, 500))
+    if (w?.state === "installed" && navigator.serviceWorker.controller && fresh()) { asked = true; w.postMessage("update") }
+  }
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (asked && fresh()) location.reload() })
+  navigator.serviceWorker.register(new URL("sw.js", import.meta.url)).then(reg => {
+    offer(reg.waiting)
+    reg.addEventListener("updatefound", () => { const w = reg.installing; w.addEventListener("statechange", () => { offer(w) }) })
+  }).catch(() => {})
+}
 const standalone = matchMedia("(display-mode:standalone)").matches || navigator.standalone
 const mine = device(navigator.userAgent, navigator.maxTouchPoints), how = $("others").querySelector(`[data-os=${mine.os}]`)
 if (mine.other) how.querySelector(".warn").hidden = false
 $("mine").append(how); $("mine").hidden = false
 $("app").hidden = $("toApp").hidden = !!standalone
-if (["ios", "android", "samsung"].includes(mine.os)) $("toApp").textContent = T.toHome
+if (["ios", "ios-chrome", "android", "samsung"].includes(mine.os)) $("toApp").textContent = T.toHome
 // Manche Browser bieten einen direkten Dialog an, sonst hilft die Anleitung
 let prompt
 const install = async () => { const p = prompt; prompt = null; $("install").hidden = true; await p.prompt() }
